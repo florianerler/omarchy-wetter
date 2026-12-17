@@ -6,23 +6,18 @@ Nur stdlib. Fehler -> {"ok": false, "error": ...}; der Abruf wird bald wiederhol
 """
 import json, os, sys, time, urllib.parse, urllib.request
 
-LOC_FILE = os.path.expanduser("~/.local/state/omarchy/settings/weather.json")
+LOC_FILE = os.path.expanduser("~/.config/wetter.json")
+if not os.path.exists(LOC_FILE):
+    LOC_FILE = os.path.expanduser("~/.local/state/omarchy/settings/weather.json")
 EVERY_OK, EVERY_ERR = 600, 60
-UA = {"User-Agent": "omarchy-wetter-plugin"}
+UA = {"User-Agent": "wetter-plugin"}
 
 # WMO-Wettercode -> (Material-Design-Icon Tag, Icon Nacht, Text)
 ICONS = {"sun": "\U000F0599", "moon": "\U000F0594", "part": "\U000F0595", "cloud": "\U000F0590", "fog": "\U000F0591",
          "rain": "\U000F0597", "pour": "\U000F0596", "snow": "\U000F0598", "sleet": "\U000F067F",
          "storm": "\U000F067E", "hail": "\U000F0592"}
-CODES = {0: ("sun", "Klar"), 1: ("sun", "Überwiegend klar"), 2: ("part", "Teils bewölkt"), 3: ("cloud", "Bedeckt"),
-         45: ("fog", "Nebel"), 48: ("fog", "Reifnebel"), 51: ("rain", "Leichter Nieselregen"), 53: ("rain", "Nieselregen"),
-         55: ("rain", "Starker Nieselregen"), 56: ("sleet", "Gefrierender Nieselregen"), 57: ("sleet", "Gefrierender Nieselregen"),
-         61: ("rain", "Leichter Regen"), 63: ("rain", "Regen"), 65: ("pour", "Starkregen"), 66: ("sleet", "Gefrierender Regen"),
-         67: ("sleet", "Gefrierender Regen"), 71: ("snow", "Leichter Schneefall"), 73: ("snow", "Schneefall"),
-         75: ("snow", "Starker Schneefall"), 77: ("snow", "Schneegriesel"), 80: ("rain", "Leichte Schauer"),
-         81: ("rain", "Schauer"), 82: ("pour", "Heftige Schauer"), 85: ("snow", "Schneeschauer"), 86: ("snow", "Starke Schneeschauer"),
-         95: ("storm", "Gewitter"), 96: ("hail", "Gewitter mit Hagel"), 99: ("hail", "Schweres Gewitter mit Hagel")}
-COMPASS = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"]
+CODES = {0: ("sun", "Clear"), 1: ("sun", "Mostly clear"), 2: ("part", "Partly cloudy"), 3: ("cloud", "Overcast"), 45: ("fog", "Fog"), 48: ("fog", "Rime fog"), 51: ("rain", "Light drizzle"), 53: ("rain", "Drizzle"), 55: ("rain", "Heavy drizzle"), 56: ("sleet", "Freezing drizzle"), 57: ("sleet", "Freezing drizzle"), 61: ("rain", "Light rain"), 63: ("rain", "Rain"), 65: ("pour", "Heavy rain"), 66: ("sleet", "Freezing rain"), 67: ("sleet", "Freezing rain"), 71: ("snow", "Light snow"), 73: ("snow", "Snow"), 75: ("snow", "Heavy snow"), 77: ("snow", "Snow grains"), 80: ("rain", "Light showers"), 81: ("rain", "Showers"), 82: ("pour", "Violent showers"), 85: ("snow", "Snow showers"), 86: ("snow", "Heavy snow showers"), 95: ("storm", "Thunderstorm"), 96: ("hail", "Thunderstorm with hail"), 99: ("hail", "Severe thunderstorm with hail")}
+COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 
 MAX_BYTES = 2_000_000       # Antworten sind klein (<100 kB); alles Groessere ist ein Fehler
@@ -63,7 +58,7 @@ def location():
 
 
 def icon(code, night=False):
-    key, text = CODES.get(code, ("cloud", "Unbekannt"))
+    key, text = CODES.get(code, ("cloud", "Unknown"))
     if night and key == "sun":
         key = "moon"
     return ICONS[key], text

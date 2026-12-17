@@ -38,7 +38,7 @@ class Icons(unittest.TestCase):
         self.assertEqual(weather.icon(0, night=True)[0], weather.ICONS["moon"])
 
     def test_unbekannter_code(self):
-        self.assertEqual(weather.icon(12345)[1], "Unbekannt")
+        self.assertEqual(weather.icon(12345)[1], "Unknown")
 
 
 class Foehn(unittest.TestCase):
